@@ -1,59 +1,52 @@
 # taskly
 
-A tiny command-line todo app in plain Node.js. No dependencies.
-
-> **Heads up:** this repo is full of bugs on purpose. Run the tests, watch them fail, fix them one by one. Good for practice, PR-making, or testing AI coding tools.
+A small, dependency-free command-line task manager for Node.js 18+.
 
 ## Install
 
 ```bash
-git clone <your-repo-url>
+git clone <repository-url>
 cd taskly
-npm link        # optional: gives you a global `taskly` command
+npm link
 ```
 
-Needs Node 18+.
-
-## Usage
+## Commands
 
 ```bash
-taskly add "buy milk" --due 2026-12-31 --priority 3
+taskly add "buy oat milk" --due 2026-12-31 --priority 4 --tag errands
 taskly list
 taskly list --pending --sort due
+taskly list --overdue
 taskly done 1
-taskly edit 1 buy oat milk
+taskly edit 1 "buy almond milk"
 taskly search milk
+taskly due
 taskly stats
-taskly clear          # removes completed tasks
+taskly clear
+taskly export backup.json
+taskly import backup.json
 taskly rm 1
 ```
 
-Or without linking: `node src/cli.js <command>`.
+Priorities range from 1 (low) to 5 (urgent). Tasks are sorted by priority by default. Supported sort keys are `priority`, `due`, `created`, and `title`.
 
-## Where tasks are stored
+## Storage
 
-By default in `~/.taskly.json`. Set `TASKLY_FILE` to use a different file:
+Tasks are stored in `~/.taskly.json`. Set `TASKLY_FILE` to use a custom location:
 
 ```bash
 TASKLY_FILE=./my-tasks.json taskly list
 ```
 
-## Tests
+Writes are atomic and the parent directory is created automatically. Empty or malformed storage files safely load as an empty task list.
+
+## Development
 
 ```bash
 npm test
+npm start -- help
 ```
-
-Right now most of them fail. That's the point.
 
 ## Contributing
 
-1. Pick a failing test
-2. Fix the bug
-3. Open a PR
-
-Found a bug that has no test yet? Add the test first, then fix it.
-
-## License
-
-MIT
+Please make focused changes, add regression tests, and explain user-visible behaviour in your pull request.

@@ -250,5 +250,42 @@ test('cli: --version matches package.json', () => {
 test('cli: help only lists commands that exist', () => {
   const s = sandbox();
   const help = s.run('help').stdout + s.run().stdout;
-  assert.doesNotMatch(help, /taskly due\b(?! )/);
+  assert.match(help, /taskly due/);
+});
+
+test('tags can be added and searched', () => {
+  const s = sandbox();
+  s.run('add', 'prepare demo', '--tag', 'work');
+  assert.match(s.run('search', 'WORK').stdout, /prepare demo/);
+});
+
+test('export writes a JSON backup', () => {
+  const s = sandbox();
+  s.run('add', 'backup me');
+  const output = path.join(s.dir, 'backup.json');
+  const r = s.run('export', output);
+  assert.equal(r.status, 0);
+  assert.equal(JSON.parse(fs.readFileSync(output, 'utf8'))[0].title, 'backup me');
+});
+
+test('import restores tasks from JSON', () => {
+  const s = sandbox();
+  const input = path.join(s.dir, 'import.json');
+  fs.writeFileSync(input, JSON.stringify([{id: 7, title: 'restored', done: false, priority: 2}]));
+  assert.equal(s.run('import', input).status, 0);
+  assert.match(s.run('list').stdout, /restored/);
+});
+
+test('due command lists unfinished tasks with due dates', () => {
+  const s = sandbox();
+  s.run('add', 'deadline', '--due', '2026-12-31');
+  assert.match(s.run('due').stdout, /deadline/);
+});
+
+test('list supports title sorting', () => {
+  const s = sandbox();
+  s.run('add', 'zebra');
+  s.run('add', 'apple');
+  const out = s.run('list', '--sort', 'title').stdout;
+  assert.ok(out.indexOf('apple') < out.indexOf('zebra'));
 });
